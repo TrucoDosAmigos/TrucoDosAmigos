@@ -1,51 +1,118 @@
 # Truco dos Amigos
 
-Jogo de **Truco Paulista** feito com React, TypeScript e Vite. A ideia é jogar no navegador e, mais para frente, também como app de celular.
+Jogo de **Truco Paulista** para jogar no navegador e, mais para frente, como app de celular. O projeto também serve para praticar desenvolvimento web completo e computação em nuvem.
 
 ## Status
 
 Projeto em fase inicial. O foco atual é o **MVP**:
 
-- Login e senha
+- Cadastro e login (autenticação própria, com sessões)
 - Partida completa de Truco Paulista contra um bot
+- Histórico de partidas por usuário
+
+Fica para depois do MVP: jogo online (salas, 2x2, ranking) e app para Android/iOS.
+
+## Estrutura do repositório
+
+```
+TrucoDosAmigos/
+  frontend/   React + TypeScript + Vite (interface do jogo)
+  backend/    Node + TypeScript + Express (API, autenticação e acesso ao banco)
+  .github/    automações do GitHub Actions
+```
+
+Cada pasta tem o seu `package.json` e o seu `node_modules`. Rode os comandos dentro da pasta correspondente.
 
 ## Tecnologias
 
+**Frontend**
 - [React](https://react.dev) + [TypeScript](https://www.typescriptlang.org)
-- [Vite](https://vite.dev) (ambiente de desenvolvimento e build)
-- [ESLint](https://eslint.org) (análise de código)
-- Planejado: [Supabase](https://supabase.com) (login e banco de dados), servidor Node para o modo online e [Capacitor](https://capacitorjs.com) para o app mobile
+- [Vite](https://vite.dev) e [ESLint](https://eslint.org)
 
-## Como rodar o projeto
+**Backend**
+- [Node.js](https://nodejs.org) + [Express](https://expressjs.com) + TypeScript
+- [Zod](https://zod.dev) para validar dados
+- [Vitest](https://vitest.dev) e Supertest para testes
+- Organização em camadas: `routers` → `schemas` → `services`
 
-Pré-requisito: [Node.js](https://nodejs.org) instalado (versão recente, o projeto foi iniciado com a v24).
+**Banco de dados**
+- [MySQL](https://www.mysql.com): local durante o desenvolvimento e, depois, em um serviço de nuvem com plano gratuito
+
+**Autenticação**
+- Feita no próprio backend: senha com hash, access token (JWT) de vida curta e refresh token guardado como hash na tabela de sessões
+
+**Nuvem (planejado)**
+- [Google Cloud](https://cloud.google.com) usando a camada gratuita: backend em container e frontend como site estático
+- Docker para containers e GitHub Actions para o deploy automático
+
+**App de celular (planejado)**
+- [Capacitor](https://capacitorjs.com), empacotando o mesmo site
+
+## Como rodar
+
+Pré-requisito: [Node.js](https://nodejs.org) instalado (o projeto foi iniciado com a v24).
 
 ```bash
 git clone https://github.com/TrucoDosAmigos/TrucoDosAmigos
 cd TrucoDosAmigos
+```
+
+### Frontend
+
+```bash
+cd frontend
 npm install
 npm run dev
 ```
 
-O terminal mostra o endereço local (algo como `http://localhost:5173`). Abra no navegador.
-
-## Scripts
+O terminal mostra o endereço local (algo como `http://localhost:5173`).
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | Roda o jogo em modo de desenvolvimento, com atualização automática ao salvar |
-| `npm run build` | Confere os tipos e gera a versão final para publicar |
-| `npm run preview` | Abre a versão gerada pelo `build` para testar |
+| `npm run dev` | Roda o jogo em desenvolvimento, com atualização ao salvar |
+| `npm run build` | Confere os tipos e gera a versão final |
+| `npm run preview` | Abre a versão gerada pelo `build` |
 | `npm run lint` | Aponta problemas e más práticas no código |
 
-## Organização do código (planejada)
+### Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+O arquivo `.env` guarda configurações e segredos e **não vai para o git**. O `.env.example` mostra quais variáveis existem.
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Roda o servidor em desenvolvimento, reiniciando ao salvar |
+| `npm run build` | Compila o TypeScript para a pasta `dist/` |
+| `npm start` | Roda a versão compilada |
+| `npm test` | Executa os testes |
+
+> O backend está em fase de esqueleto: as pastas existem, mas o código está sendo escrito aos poucos.
+
+## Organização do código
+
+**Frontend** (`frontend/src/`, planejado)
+
+```
+regras/     lógica do truco (baralho, manilha, pontos, apostas), TypeScript puro, sem React
+bot/        decisões do bot
+ui/         componentes React (mesa, cartas, botões)
+servicos/   chamadas à API do backend
+```
+
+**Backend** (`backend/`)
 
 ```
 src/
-  regras/     lógica do truco (baralho, manilha, pontos, apostas), TypeScript puro, sem React
-  bot/        decisões do bot
-  ui/         componentes React (mesa, cartas, botões)
-  servicos/   acesso ao Supabase (login, perfis, partidas)
+  routers/    rotas HTTP
+  schemas/    validação dos dados (Zod)
+  services/   regra de negócio
+tests/        testes automáticos
 ```
 
 A lógica do jogo fica separada da interface para poder ser reaproveitada no servidor do modo online e em um eventual app mobile.
