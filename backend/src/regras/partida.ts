@@ -1,6 +1,16 @@
 import {vencedora, comparar} from "./forca.js"
 import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1} from "./baralho.js"
 import { escolher_carta } from "../bot/escolher_carta.js"
+import { aceitar_truco, pedir_truco } from "../bot/truco.js"
+
+// funcao define o proximo valor da partida caso de truco, seis, 9 e 12
+export function proximo_numero(valores:number):number{ 
+    if (valores === 12) return 12
+    const valores_truco = [1, 3 , 6, 9, 12]
+    const indice = valores_truco.indexOf(valores)
+    return valores_truco[indice+1]
+}
+
 
 // codigo que define a logica de quem vence a mao
 export function mao_vencedora(rodadas: vencedora[]): vencedora | 'indefinido'{ // define o vencedor da rodada
@@ -29,23 +39,24 @@ export function mao_vencedora(rodadas: vencedora[]): vencedora | 'indefinido'{ /
     
 }
 
+
 //classe da partida, aplica ponto a cada vez que chamar mao vencedora e so termina quando chegar no 20
 export class Partida{
     private pontos1 = 0
     private pontos2 = 0 
 
     // funcao que marca os pontos
-    marcar_ponto(vencedor: vencedora){
+    marcar_ponto(vencedor: vencedora, valor: number){
         if(vencedor === 'carta1')
-            this.pontos1 +=1
+            this.pontos1 += valor
         if(vencedor ==='carta2')
-            this.pontos2 +=1
+            this.pontos2 += valor
     }
     // verifica quem venceu a mao e chama marcar os pontos pra quem venceu
-    jogar_mao(rodadas: vencedora[]){
+    jogar_mao(rodadas: vencedora[], valor: number){
         const resultado = mao_vencedora(rodadas)
         if(resultado!='indefinido'){
-            this.marcar_ponto(resultado)
+            this.marcar_ponto(resultado, valor)
         }
     }
 
@@ -68,7 +79,18 @@ export function partida_completa1v1(): Partida{
         // cria o baralho, embaralha e ja distribui para o 1v1
 
         const rodadas: vencedora[] = [] // cria uma lista vazia para ver qm venceu a mao
+        let valor: number = 1
 
+        if(pedir_truco()){
+            if(aceitar_truco()){
+                valor = proximo_numero(valor) // se aceitar o valor muda para o proximo valor possivel
+            }
+            else{
+                partida.marcar_ponto('carta1',valor) // se correr ele marca o ponto e continua para a proxima mao
+                continue
+            }
+
+        }
         while(mao_vencedora(rodadas) === 'indefinido'){ // enquanto n venceu continua
             const escolha1 = escolher_carta(mao1, vira)
             const escolha2 = escolher_carta(mao2, vira)
@@ -78,7 +100,7 @@ export function partida_completa1v1(): Partida{
 
             rodadas.push(comparar(carta1,carta2,vira)) // é o append do ts
         }
-        partida.jogar_mao(rodadas) // atribui o ponto
+        partida.jogar_mao(rodadas, valor) // atribui o ponto
        
     }
     return partida
