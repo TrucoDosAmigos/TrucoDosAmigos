@@ -1,7 +1,7 @@
 import {vencedora, comparar} from "./forca.js"
 import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1} from "./baralho.js"
 import { escolher_carta } from "../bot/escolher_carta.js"
-import { aceitar_truco, pedir_truco } from "../bot/truco.js"
+import {pedir_truco, responder_truco } from "../bot/truco.js"
 
 // funcao define o proximo valor da partida caso de truco, seis, 9 e 12
 export function proximo_numero(valores:number):number{ 
@@ -70,7 +70,7 @@ export class Partida{
 
 }
 
-// algoritmo da partida
+// algoritmo da partida 1v1
 
 export function partida_completa1v1(): Partida{
     const partida = new Partida()
@@ -80,17 +80,36 @@ export function partida_completa1v1(): Partida{
 
         const rodadas: vencedora[] = [] // cria uma lista vazia para ver qm venceu a mao
         let valor: number = 1
+        let correu = false
 
+// agora da pra aumentar um truco e ele primeiro aleatorizou quem pediu mas depois alternou qm pede 6, 9 e 12, 
         if(pedir_truco()){
-            if(aceitar_truco()){
-                valor = proximo_numero(valor) // se aceitar o valor muda para o proximo valor possivel
-            }
-            else{
-                partida.marcar_ponto('carta1',valor) // se correr ele marca o ponto e continua para a proxima mao
-                continue
-            }
+            let quem_pede: vencedora = Math.floor(Math.random() *2) === 0? 'carta1' : "carta2"
+            let pedindo = true 
 
+            while(pedindo){ 
+
+              const resposta = responder_truco()
+              const pedido = proximo_numero(valor)
+
+              if(resposta === 'aumentar' && pedido < 12){
+                valor = pedido
+                quem_pede = quem_pede === 'carta1' ? "carta2":"carta1"
+              }  
+              if(resposta === 'correr'){
+                partida.marcar_ponto(quem_pede,valor)
+                correu = true
+                break
+              }
+              if(resposta === 'aceitar'){
+                pedindo = false
+                valor = pedido
+              }
+            }
         }
+
+        if(correu) continue // se correr ele atribui ponto pra quem pediu
+
         while(mao_vencedora(rodadas) === 'indefinido'){ // enquanto n venceu continua
             const escolha1 = escolher_carta(mao1, vira)
             const escolha2 = escolher_carta(mao2, vira)
