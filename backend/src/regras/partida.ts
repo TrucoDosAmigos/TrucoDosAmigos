@@ -1,7 +1,7 @@
 import {vencedora, comparar} from "./forca.js"
 import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1} from "./baralho.js"
 import { escolher_carta } from "../bot/escolher_carta.js"
-import { aceitar_truco, pedir_truco, responder_truco } from "../bot/truco.js"
+import {pedir_truco, responder_truco } from "../bot/truco.js"
 
 // funcao define o proximo valor da partida caso de truco, seis, 9 e 12
 export function proximo_numero(valores:number):number{ 
