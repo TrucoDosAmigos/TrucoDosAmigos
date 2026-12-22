@@ -1,0 +1,35 @@
+name: CI
+
+on:                       # quando roda
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest        # máquina limpa do GitHub
+    steps:
+      - uses: actions/checkout@v4       # baixa o seu código
+      - uses: actions/setup-node@v4     # instala o Node
+        with:
+          node-version: 24
+      - run: npm ci                     # dependências da raiz
+      - run: npm ci
+        working-directory: backend      # dependências do backend
+      - run: npm run build              # confere os tipos (tsc)
+        working-directory: backend
+      - run: npm test                   # roda a pasta tests/
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend     # vale para todos os run abaixo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint               # ESLint
+      - run: npm run build
