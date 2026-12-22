@@ -1,7 +1,7 @@
 import {vencedora } from "./forca.js"
-import { Carta, Naipe, Valor, criar_baralho, embaralhar, mao1v1} from "./baralho.js"
+import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1} from "./baralho.js"
 
-
+// codigo que define a logica de quem vence a mao
 export function mao_vencedora(rodadas: vencedora[]): vencedora | 'indefinido'{ // define o vencedor da rodada
     if(rodadas.length <2){
         return 'indefinido'
@@ -27,7 +27,7 @@ export function mao_vencedora(rodadas: vencedora[]): vencedora | 'indefinido'{ /
     return 'indefinido'
     
 }
-
+//classe da partida, aplica ponto a cada vez que chamar mao vencedora e so termina quando chegar no 20
 export class Partida{
     private pontos1 = 0
     private pontos2 = 0 
@@ -53,4 +53,16 @@ export class Partida{
         return false
     }
 
+}
+
+// algoritmo da partida
+
+export function partida_completa(){
+    const partida = new Partida()
+    while(!partida.terminou()){
+        const {mao1, mao2, vira} = distribuir_1v1(embaralhar(criar_baralho()))
+    
+    // terminar a logica da partida perae
+       
+    }
 }
