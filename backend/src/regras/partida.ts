@@ -1,4 +1,4 @@
-import {vencedora } from "./forca.js"
+import {vencedora, comparar} from "./forca.js"
 import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1} from "./baralho.js"
 
 // codigo que define a logica de quem vence a mao
@@ -32,13 +32,14 @@ export class Partida{
     private pontos1 = 0
     private pontos2 = 0 
 
+    // funcao que marca os pontos
     marcar_ponto(vencedor: vencedora){
         if(vencedor === 'carta1')
             this.pontos1 +=1
         if(vencedor ==='carta2')
             this.pontos2 +=1
     }
-
+    // verifica quem venceu a mao e chama marcar os pontos pra quem venceu
     jogar_mao(rodadas: vencedora[]){
         const resultado = mao_vencedora(rodadas)
         if(resultado!='indefinido'){
@@ -46,6 +47,7 @@ export class Partida{
         }
     }
 
+    // é pra verificar se a partida ja acabou, acaba quando alguem alcançar 12 pontos
     terminou(): boolean{
         if(this.pontos1>=12 || this.pontos2>=12){
             return true
@@ -57,12 +59,23 @@ export class Partida{
 
 // algoritmo da partida
 
-export function partida_completa(){
+export function partida_completa1v1(): Partida{
     const partida = new Partida()
     while(!partida.terminou()){
-        const {mao1, mao2, vira} = distribuir_1v1(embaralhar(criar_baralho()))
-    
-    // terminar a logica da partida perae
+        const {mao1, mao2, vira} = distribuir_1v1(embaralhar(criar_baralho())) 
+        // cria o baralho, embaralha e ja distribui para o 1v1
+
+        const rodadas: vencedora[] = [] // cria uma lista vazia para ver qm venceu a mao
+
+        while(mao_vencedora(rodadas) === 'indefinido'){ // enquanto n venceu continua
+            const [carta1] = mao1.splice(0,1) // splice literalmente tira da lista
+            const[carta2] = mao2.splice(0,1)// 0 é o ponto de partida e 1 é a quantidade
+            // tem que colocar esse colchete em carta2 pq ele retorna a lista, assim carta2 = ao primeiro item da lista
+
+            rodadas.push(comparar(carta1,carta2,vira)) // é o append do ts
+        }
+        partida.jogar_mao(rodadas) // atribui o ponto
        
     }
+    return partida
 }
