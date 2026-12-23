@@ -3,6 +3,8 @@ import { Carta, Naipe, Valor, criar_baralho, distribuir_1v1, embaralhar, mao1v1}
 import { escolher_carta } from "../bot/escolher_carta.js"
 import {pedir_truco, responder_truco } from "../bot/truco.js"
 
+export type jogadores_1v1 = 'jogador1' | 'jogador2'
+
 // funcao define o proximo valor da partida caso de truco, seis, 9 e 12
 export function proximo_numero(valores:number):number{ 
     if (valores === 12) return 12
@@ -44,6 +46,14 @@ export function mao_vencedora(rodadas: vencedora[]): vencedora | 'indefinido'{ /
 export class Partida{
     private pontos1 = 0
     private pontos2 = 0 
+    private mao1: Carta[] = []
+    private mao2: Carta[] = []
+    private vira!: Carta // nao tem carta vazia
+    private rodadas: vencedora[] = []
+    private valor = 1
+    private vez!: jogadores_1v1 // nao tem jogadores vazio
+
+
 
     // funcao que marca os pontos
     marcar_ponto(vencedor: vencedora, valor: number){
@@ -57,6 +67,27 @@ export class Partida{
         const resultado = mao_vencedora(rodadas)
         if(resultado!='indefinido'){
             this.marcar_ponto(resultado, valor)
+        }
+    }
+
+    iniciar_mao1v1(){ // funcao que determina como inicia uma mao
+        const {mao1,mao2,vira} = distribuir_1v1(embaralhar(criar_baralho()))
+        this.mao1 = mao1 // determina as maos
+        this.mao2 = mao2
+        this.vira = vira
+        this.valor = 1
+        this.vez = 'jogador1'
+        this.rodadas = [] // nenhuma rodada foi jogada ne
+    }
+
+    jogar_carta(indice:number){ // para jogar a carta escolhida e mudar a vez logo em seguida
+        if(this.vez === "jogador1"){
+            const carta1: Carta[] = this.mao1.splice(indice,1)
+            this.vez = 'jogador2'
+        }
+        else{
+            const carta2: Carta[] = this.mao2.splice(indice,1)
+            this.vez = "jogador1"
         }
     }
 
